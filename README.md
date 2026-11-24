@@ -21,7 +21,7 @@ UbatGo is a simple, friendly, one-page medication guide for families in Singapor
 
 ## Tech stack
 
-- Next.js 14 (App Router, static export) · TypeScript · TailwindCSS · shadcn/ui-style components
+- Next.js 14.2.35 (App Router, static export) · TypeScript · TailwindCSS · shadcn/ui-style components
 - Local JSON data (no login, no accounts, no tracking)
 
 ## Data
@@ -39,7 +39,14 @@ npm run dev        # http://localhost:3000
 npm run build      # static site in ./out
 ```
 
-## Deploy (GitHub Pages)
+## Deploy
+
+### Cloudflare Workers
+
+The `ubatgo` Worker builds from this repo on every push to `main` (`wrangler.jsonc` runs `npm run build` and serves `./out` as static assets).
+Live at `https://ubatgo.ridbuildvalue.workers.dev`.
+
+### GitHub Pages
 
 The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`.
 In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.

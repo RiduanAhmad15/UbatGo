@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ubatgo",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Static site: build the Next.js export, then serve ./out as Workers static assets
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
