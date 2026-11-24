@@ -1,0 +1,22 @@
+export type Medicine = {
+  id: string;
+  medicine_name: string;
+  alternative_names: string[];
+  drug_class: string;
+  prescription_status: "OTC" | "Prescription-only" | "Controlled" | "Supplement" | string;
+  dosage_form: string;
+  route: string;
+  purpose: string;
+  body_area: string[];
+  body_system: string;
+  conditions_treated: string[];
+  how_it_works: string;
+  plain_language_description: string;
+  common_side_effects: string[];
+  emergency_warnings: string[];
+  precautions: string[];
+  key_interactions: string[];
+  pregnancy_breastfeeding_note: string;
+  storage_and_use_note: string[];
+  reference_url: string | null;
+};
