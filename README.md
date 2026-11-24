@@ -16,6 +16,7 @@ UbatGo is a simple, friendly, one-page medication guide for families in Singapor
 
 ## Changelog
 
+- **1.0.3** – 1,008 medicine entries; 142 symptoms with Malay and Hokkien search terms; new Men's Health, Women's Health, Babies & Children and Serious & Rare Conditions categories; fertility, mental wellness and sleep topics; doctor-only and urgent symptom handling
 - **1.0.2** – Symptom & pain search with top-3 medicine suggestions, spelling help, pain types per body area, emergency detection, new grandson mascot, removed Scan Medicine Box
 - **1.0.1** – First release
 
@@ -26,7 +27,7 @@ UbatGo is a simple, friendly, one-page medication guide for families in Singapor
 
 ## Data
 
-- Source table: `data/ubatgo_medicine_reference.txt` (pipe-delimited, 485 entries, one row per generic medicine + dosage form + route)
+- Source table: `data/ubatgo_medicine_reference.txt` (pipe-delimited, 1,008 entries, one row per generic medicine + dosage form + route)
 - `npm run data` converts it to `public/data/medicines.json` (also runs automatically on `npm run build`)
 - Reference links point to verified HealthHub Singapore medication leaflets where available (`NOT AVAILABLE` otherwise)
 - Content is general, label-style information without doses. It should be reviewed by a pharmacist before public release.
@@ -53,4 +54,4 @@ In the repo: **Settings → Pages → Build and deployment → Source: GitHub Ac
 
 ---
 
-Built by **MohamedR** · Version **1.0.2** · 2026
+Built by **MohamedR** · Version **1.0.3** · 2026

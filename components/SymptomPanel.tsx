@@ -59,7 +59,21 @@ export function SymptomPanel({ symptom, suggestions, onOpen, compact }: Props) {
 
       {symptom.noMeds ? (
         <div className="mt-4">
-          <EmergencyBanner kind="emergency" />
+          {symptom.urgent ? (
+            <EmergencyBanner kind="emergency" />
+          ) : (
+            <div className="rounded-3xl border-2 border-sky-brand/40 bg-sky-soft p-5 text-ink">
+              <p className="text-lg font-black">🩺 Best checked by a doctor</p>
+              <p className="mt-1 text-slate-700">
+                UbatGo doesn&apos;t suggest medicines for this. Treatment depends on the cause, so please see a doctor, clinic or pharmacist.
+              </p>
+            </div>
+          )}
+          {symptom.supportLines && (
+            <p className="mt-4 rounded-2xl bg-sky-soft p-4 text-slate-700">
+              💬 Talking helps. For emotional support: <strong>SOS 1767</strong> (Singapore) or <strong>Befrienders KL 03-7627 2929</strong> (Malaysia).
+            </p>
+          )}
         </div>
       ) : (
         <div className="mt-5">

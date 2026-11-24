@@ -15,7 +15,7 @@ import { buildVocabulary, didYouMean, exactMatch, type SpellTarget } from "@/lib
 import type { Medicine } from "@/lib/types";
 import { BASE_PATH, cn } from "@/lib/utils";
 
-const APP_VERSION = "1.0.2";
+const APP_VERSION = "1.0.3";
 
 type View =
   | { kind: "med"; med: Medicine; from?: Symptom }
@@ -193,7 +193,7 @@ export default function Home() {
       {/* Search */}
       <section aria-labelledby="search-h" className="flex flex-col gap-3">
         <h2 id="search-h" className="text-center text-base font-bold text-slate-600">
-          Search a medicine name <span className="text-slate-400">or</span> a symptom like “headache” or “sakit perut”
+          Search a medicine name <span className="text-slate-400">or</span> a symptom like “headache”, “sakit perut” or “thau tia”
         </h2>
         <div ref={boxRef} className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
@@ -245,7 +245,7 @@ export default function Home() {
                         <>
                           <span>
                             <span className="font-extrabold text-ink">🩺 {it.symptom.label}</span>
-                            <span className="block text-sm text-slate-500">{it.symptom.noMeds ? "Warning sign: get medical help" : "See top 3 related medicines"}</span>
+                            <span className="block text-sm text-slate-500">{it.symptom.noMeds ? (it.symptom.urgent ? "Warning sign: get medical help" : "Best checked by a doctor") : "See top 3 related medicines"}</span>
                           </span>
                           <span className="shrink-0 text-xs font-bold text-slate-500">{BODY_AREAS.find((a) => a.key === it.symptom.area)?.title}</span>
                         </>
@@ -464,11 +464,11 @@ export default function Home() {
                   className={cn(
                     "rounded-2xl border-2 p-4 text-left transition hover:border-emerald-brand",
                     areaSymptom === s.id ? "border-emerald-brand bg-emerald-soft" : "border-slate-100 bg-page",
-                    s.noMeds && "border-red-200 bg-red-50"
+                    s.noMeds && s.urgent && "border-red-200 bg-red-50"
                   )}
                 >
                   <p className="font-extrabold text-ink">
-                    {s.noMeds ? "🚑 " : "🩺 "}
+                    {s.noMeds && s.urgent ? "🚑 " : "🩺 "}
                     {s.label}
                   </p>
                   <p className="mt-1 text-sm text-slate-600">{s.description}</p>
