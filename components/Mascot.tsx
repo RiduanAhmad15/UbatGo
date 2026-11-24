@@ -1,13 +1,13 @@
 type MascotProps = { className?: string };
 
-/** Original UbatGo mascot: Atuk (grandfather in a black songkok) and his granddaughter holding a capsule. */
+/** Original UbatGo mascot: Atuk (grandfather in a black songkok) and his grandson in a "Z" cap holding a capsule. */
 export function Mascot({ className }: MascotProps) {
   return (
     <svg
       viewBox="0 0 340 240"
       className={className}
       role="img"
-      aria-label="A smiling grandfather wearing a black songkok and white t-shirt, beside his curly-haired granddaughter holding a medicine capsule"
+      aria-label="A smiling grandfather wearing a black songkok and white t-shirt, beside his grandson in a blue cap with a Z on it, holding a medicine capsule"
     >
       {/* backdrop */}
       <ellipse cx="170" cy="150" rx="160" ry="86" fill="#E8F7FE" />
@@ -51,48 +51,47 @@ export function Mascot({ className }: MascotProps) {
         <path d="M124 142 Q140 156 156 142" stroke="#7A3B2E" strokeWidth="4" strokeLinecap="round" fill="none" />
       </g>
 
-      {/* ===== Granddaughter ===== */}
+      {/* ===== Grandson with "Z" cap ===== */}
       <g>
-        {/* body / orange shirt */}
-        <path d="M210 240 C210 204 226 190 254 190 C282 190 298 204 298 240 Z" fill="#FB923C" />
+        {/* body / green t-shirt */}
+        <path d="M210 240 C210 204 226 190 254 190 C282 190 298 204 298 240 Z" fill="#0EA76B" />
+        <path d="M244 191 Q254 200 264 191" fill="none" stroke="#0B8A58" strokeWidth="3" strokeLinecap="round" />
         {/* neck */}
         <rect x="246" y="176" width="16" height="18" rx="7" fill="#B8774D" />
-        {/* curly hair back */}
-        <g fill="#2C1E16">
-          <circle cx="226" cy="134" r="16" />
-          <circle cx="282" cy="134" r="16" />
-          <circle cx="222" cy="160" r="13" />
-          <circle cx="286" cy="160" r="13" />
-          <circle cx="236" cy="112" r="17" />
-          <circle cx="272" cy="112" r="17" />
-          <circle cx="254" cy="104" r="18" />
-        </g>
+        {/* ears */}
+        <ellipse cx="225" cy="150" rx="6" ry="9" fill="#C98758" />
+        <ellipse cx="283" cy="150" rx="6" ry="9" fill="#C98758" />
         {/* face */}
-        <ellipse cx="254" cy="148" rx="30" ry="32" fill="#C98758" />
-        {/* curly fringe */}
-        <g fill="#2C1E16">
-          <circle cx="238" cy="122" r="9" />
-          <circle cx="251" cy="118" r="9" />
-          <circle cx="264" cy="119" r="9" />
-          <circle cx="274" cy="126" r="7" />
-        </g>
+        <ellipse cx="254" cy="150" rx="29" ry="31" fill="#D4925F" />
+        {/* short hair at the sides */}
+        <path d="M226 138 Q228 124 236 120" stroke="#2C1E16" strokeWidth="7" strokeLinecap="round" fill="none" />
+        <path d="M282 138 Q280 124 272 120" stroke="#2C1E16" strokeWidth="7" strokeLinecap="round" fill="none" />
+        {/* cap crown */}
+        <path d="M222 128 Q224 96 254 94 Q284 96 286 128 Z" fill="#38BDF8" />
+        <path d="M254 94 L254 128" stroke="#1E9FD8" strokeWidth="2" />
+        <circle cx="254" cy="95" r="3.5" fill="#1E9FD8" />
+        {/* cap brim */}
+        <path d="M220 128 Q254 120 300 130 Q302 137 292 138 Q256 132 222 136 Z" fill="#1E9FD8" />
+        {/* "Z" badge */}
+        <circle cx="240" cy="112" r="11" fill="#FFFFFF" />
+        <path d="M234.5 106 H245.5 L234.5 118 H245.5" stroke="#FB923C" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
         {/* cheeks */}
-        <circle cx="238" cy="158" r="6" fill="#F28C7A" opacity="0.5" />
-        <circle cx="270" cy="158" r="6" fill="#F28C7A" opacity="0.5" />
+        <circle cx="238" cy="160" r="6" fill="#F28C7A" opacity="0.5" />
+        <circle cx="270" cy="160" r="6" fill="#F28C7A" opacity="0.5" />
         {/* eyes */}
-        <circle cx="243" cy="146" r="4" fill="#2B2B2B" />
-        <circle cx="265" cy="146" r="4" fill="#2B2B2B" />
-        <circle cx="244.5" cy="144.5" r="1.3" fill="#FFFFFF" />
-        <circle cx="266.5" cy="144.5" r="1.3" fill="#FFFFFF" />
-        {/* smile */}
-        <path d="M244 162 Q254 172 264 162" stroke="#7A3B2E" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+        <circle cx="243" cy="148" r="4" fill="#2B2B2B" />
+        <circle cx="265" cy="148" r="4" fill="#2B2B2B" />
+        <circle cx="244.5" cy="146.5" r="1.3" fill="#FFFFFF" />
+        <circle cx="266.5" cy="146.5" r="1.3" fill="#FFFFFF" />
+        {/* big grin */}
+        <path d="M242 163 Q254 175 266 163 Z" fill="#7A3B2E" />
+        <path d="M245 164 Q254 168 263 164" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" fill="none" />
         {/* arm holding capsule */}
-        <path d="M290 214 Q306 196 300 178" stroke="#C98758" strokeWidth="11" strokeLinecap="round" fill="none" />
-        {/* capsule */}
+        <path d="M290 214 Q306 196 300 178" stroke="#D4925F" strokeWidth="11" strokeLinecap="round" fill="none" />
         <g transform="rotate(-35 304 166)">
-          <rect x="286" y="156" width="36" height="20" rx="10" fill="#0EA76B" />
+          <rect x="286" y="156" width="36" height="20" rx="10" fill="#FB923C" />
           <path d="M304 156 H312 A10 10 0 0 1 312 176 H304 Z" fill="#FFFFFF" />
-          <rect x="286" y="156" width="36" height="20" rx="10" fill="none" stroke="#0B8A58" strokeWidth="2" />
+          <rect x="286" y="156" width="36" height="20" rx="10" fill="none" stroke="#E07722" strokeWidth="2" />
           <rect x="291" y="160" width="9" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.6" />
         </g>
         {/* little heart */}

@@ -2,15 +2,22 @@
 
 **Understand Your Medicine, Fast.**
 
-UbatGo is a simple, friendly, one-page medication guide for families in Singapore and Malaysia. Atuk (a grandfather in a black songkok) and his granddaughter help you:
+UbatGo is a simple, friendly, one-page medication guide for families in Singapore and Malaysia. Atuk (a grandfather in a black songkok) and his grandson in a "Z" cap help you:
 
-1. Search for a medicine by brand or generic name (partial matching + autocomplete)
+1. Search for a medicine by brand or generic name, or by a symptom (partial matching, autocomplete and "Did you mean…?" spelling help)
+   - Symptom searches show the top 3 related medicines from the table, with over-the-counter options first
+   - Warning signs (e.g. chest pain, difficulty breathing) show emergency advice instead of medicines
 2. See what it is used for and how it works
 3. See common side effects and the body system it affects
-4. Explore common concerns by body area
+4. Explore by body area: pick a type of pain or symptom to read what it is and see related medicines
 5. Read key safety information and when to get urgent help
 
 > ⚠️ **Educational only.** UbatGo never diagnoses, prescribes or recommends doses, and does not replace a doctor or pharmacist. Always follow your prescription label.
+
+## Changelog
+
+- **1.0.2** – Symptom & pain search with top-3 medicine suggestions, spelling help, pain types per body area, emergency detection, new grandson mascot, removed Scan Medicine Box
+- **1.0.1** – First release
 
 ## Tech stack
 
@@ -39,4 +46,4 @@ In the repo: **Settings → Pages → Build and deployment → Source: GitHub Ac
 
 ---
 
-Built by **MohamedR** · Version **1.0.1** · 2026
+Built by **MohamedR** · Version **1.0.2** · 2026

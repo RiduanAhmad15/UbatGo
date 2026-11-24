@@ -3,16 +3,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Mascot } from "@/components/Mascot";
 import { MedicineCard } from "@/components/MedicineCard";
+import { EmergencyBanner, SymptomPanel } from "@/components/SymptomPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { BODY_AREAS, COMMON_MEDICINES } from "@/lib/body-areas";
 import { searchMedicines, type SearchHit } from "@/lib/search";
+import { SYMPTOMS, type Symptom } from "@/lib/symptoms";
+import { detectEmergency, matchSymptoms, suggestForSymptom, suggestForTerms, type Suggestion } from "@/lib/recommend";
+import { buildVocabulary, didYouMean, exactMatch, type SpellTarget } from "@/lib/spell";
 import type { Medicine } from "@/lib/types";
 import { BASE_PATH, cn } from "@/lib/utils";
 
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.0.2";
+
+type View =
+  | { kind: "med"; med: Medicine; from?: Symptom }
+  | { kind: "symptom"; symptom: Symptom; suggestions: Suggestion[]; alsoMeds: SearchHit[] }
+  | { kind: "results"; hits: SearchHit[]; q: string }
+  | { kind: "none"; q: string; dym: SpellTarget[] };
+
+type Item = { type: "symptom"; symptom: Symptom } | { type: "med"; hit: SearchHit };
 
 export default function Home() {
   const [meds, setMeds] = useState<Medicine[]>([]);
@@ -20,9 +31,10 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [selected, setSelected] = useState<Medicine | null>(null);
-  const [results, setResults] = useState<SearchHit[] | null>(null);
+  const [view, setView] = useState<View | null>(null);
+  const [emergency, setEmergency] = useState<"emergency" | "selfharm" | null>(null);
   const [area, setArea] = useState<string | null>(null);
+  const [areaSymptom, setAreaSymptom] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -44,40 +56,107 @@ export default function Home() {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  const suggestions = useMemo(() => searchMedicines(meds, query, 8), [meds, query]);
+  const vocab = useMemo(() => buildVocabulary(meds), [meds]);
+  const symHits = useMemo(() => matchSymptoms(query, 3), [query]);
+  const medHits = useMemo(() => searchMedicines(meds, query, 6), [meds, query]);
+  const liveEmergency = useMemo(() => detectEmergency(query), [query]);
+  const exact = useMemo(() => (query.trim() ? exactMatch(vocab, query) : null), [vocab, query]);
+  const dym = useMemo(() => (exact ? [] : didYouMean(vocab, query, 3)), [vocab, query, exact]);
+  const items: Item[] = useMemo(
+    () => [...symHits.map((h) => ({ type: "symptom" as const, symptom: h.symptom })), ...medHits.map((h) => ({ type: "med" as const, hit: h }))],
+    [symHits, medHits]
+  );
+  const weakMatch = symHits.every((h) => h.score < 60) && medHits.every((h) => h.score < 60);
 
-  const show = (med: Medicine) => {
-    setSelected(med);
-    setResults(null);
+  const scrollToResult = () => requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  const showMed = (med: Medicine, from?: Symptom) => {
+    setView({ kind: "med", med, from });
     setOpen(false);
-    setQuery(med.medicine_name);
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    scrollToResult();
   };
 
-  const runSearch = () => {
-    const hits = searchMedicines(meds, query, 30);
+  const showSymptom = (symptom: Symptom, alsoMeds: SearchHit[] = []) => {
+    setView({ kind: "symptom", symptom, suggestions: suggestForSymptom(meds, symptom), alsoMeds });
     setOpen(false);
-    if (hits.length === 1) {
-      show(hits[0].med);
+    scrollToResult();
+  };
+
+  const runSearch = (raw: string) => {
+    const q = raw.trim();
+    if (!q) return;
+    setOpen(false);
+    setEmergency(detectEmergency(q));
+    const syms = matchSymptoms(q, 3);
+    const hits = searchMedicines(meds, q, 30);
+    if (syms.length && (hits.length === 0 || syms[0].score >= hits[0].score)) {
+      showSymptom(syms[0].symptom, hits.slice(0, 6));
       return;
     }
-    setSelected(null);
-    setResults(hits);
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    if (hits.length === 1) {
+      showMed(hits[0].med);
+      return;
+    }
+    if (hits.length > 1) {
+      setView({ kind: "results", hits, q });
+      scrollToResult();
+      return;
+    }
+    // Free-text fallback: look for the words in the medicines' listed uses
+    const byUse = q.length >= 4 ? suggestForTerms(meds, [q]) : [];
+    if (byUse.length) {
+      const custom: Symptom = {
+        id: "custom",
+        area: "general",
+        label: `“${q}”`,
+        description: `Medicines in UbatGo whose listed uses mention “${q}”.`,
+        synonyms: [],
+        terms: [q],
+        seeDoctor: ["Symptoms that are severe, unusual or getting worse", "Symptoms lasting more than a few days", "Any warning sign such as chest pain, difficulty breathing or confusion (call emergency services)"],
+      };
+      setView({ kind: "symptom", symptom: custom, suggestions: byUse, alsoMeds: [] });
+      scrollToResult();
+      return;
+    }
+    setView({ kind: "none", q, dym: didYouMean(vocab, q, 3) });
+    scrollToResult();
+  };
+
+  const pickSpelling = (t: SpellTarget) => {
+    setQuery(t.term);
+    setEmergency(null);
+    if (t.kind === "medicine") {
+      const med = meds.find((m) => m.id === t.id);
+      if (med) showMed(med);
+    } else {
+      const s = SYMPTOMS.find((x) => x.id === t.id);
+      if (s) showSymptom(s);
+    }
+  };
+
+  const pickItem = (it: Item) => {
+    setEmergency(detectEmergency(query));
+    if (it.type === "symptom") {
+      setQuery(it.symptom.label);
+      showSymptom(it.symptom);
+    } else {
+      setQuery(it.hit.med.medicine_name);
+      showMed(it.hit.med);
+    }
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActive((a) => Math.min(a + 1, suggestions.length - 1));
+      setActive((a) => Math.min(a + 1, items.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, -1));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (open && active >= 0 && suggestions[active]) show(suggestions[active].med);
-      else runSearch();
+      if (open && active >= 0 && items[active]) pickItem(items[active]);
+      else runSearch(query);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -85,10 +164,17 @@ export default function Home() {
 
   const openCommon = (id: string) => {
     const med = meds.find((m) => m.id === id);
-    if (med) show(med);
+    if (med) {
+      setQuery(med.medicine_name);
+      setEmergency(null);
+      showMed(med);
+    }
   };
 
   const areaInfo = BODY_AREAS.find((a) => a.key === area) ?? null;
+  const areaSymptoms = areaInfo ? SYMPTOMS.filter((s) => s.area === areaInfo.key) : [];
+  const areaSym = areaSymptoms.find((s) => s.id === areaSymptom) ?? null;
+  const areaSuggestions = useMemo(() => (areaSym ? suggestForSymptom(meds, areaSym) : []), [meds, areaSym]);
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-12 px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
@@ -106,117 +192,204 @@ export default function Home() {
 
       {/* Search */}
       <section aria-labelledby="search-h" className="flex flex-col gap-3">
-        <h2 id="search-h" className="sr-only">
-          Search medicine
+        <h2 id="search-h" className="text-center text-base font-bold text-slate-600">
+          Search a medicine name <span className="text-slate-400">or</span> a symptom like “headache” or “sakit perut”
         </h2>
-        <div ref={boxRef} className="relative">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <Input
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setOpen(true);
-                  setActive(-1);
-                }}
-                onFocus={() => setOpen(true)}
-                onKeyDown={onKey}
-                placeholder="Search Panadol, Paracetamol, Amoxicillin..."
-                aria-label="Search for a medicine by brand or generic name"
-                role="combobox"
-                aria-expanded={open && suggestions.length > 0}
-                aria-controls="suggestions"
-                aria-autocomplete="list"
-                autoComplete="off"
-                className="h-16 pl-12 text-lg shadow-soft"
-              />
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl" aria-hidden>
-                🔍
-              </span>
-            </div>
-            <Button size="lg" className="h-16" onClick={runSearch} disabled={meds.length === 0}>
-              🔍 Search
-            </Button>
-            <Button size="lg" variant="outline" className="h-16" disabled title="Coming soon">
-              📷 Scan Medicine Box
-            </Button>
-          </div>
+        <div ref={boxRef} className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+                setActive(-1);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={onKey}
+              placeholder="Search Panadol, Paracetamol, headache, cough..."
+              aria-label="Search for a medicine or a symptom"
+              role="combobox"
+              aria-expanded={open && items.length > 0}
+              aria-controls="suggestions"
+              aria-autocomplete="list"
+              autoComplete="off"
+              spellCheck={false}
+              className="h-16 pl-12 text-lg shadow-soft"
+            />
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl" aria-hidden>
+              🔍
+            </span>
 
-          {open && query.trim() && suggestions.length > 0 && (
-            <ul
-              id="suggestions"
-              role="listbox"
-              className="absolute left-0 right-0 z-20 mt-2 max-h-96 overflow-auto rounded-2xl border border-slate-100 bg-white p-2 shadow-soft sm:right-[22rem]"
-            >
-              {suggestions.map((h, i) => (
-                <li key={h.med.id} role="option" aria-selected={i === active}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => show(h.med)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left",
-                      i === active ? "bg-emerald-soft" : "hover:bg-page"
+            {open && query.trim().length > 0 && (items.length > 0 || liveEmergency || dym.length > 0) && (
+              <div id="suggestions" role="listbox" className="absolute left-0 right-0 top-full z-20 mt-2 max-h-[28rem] overflow-auto rounded-2xl border border-slate-100 bg-white p-2 shadow-soft">
+                {liveEmergency && (
+                  <p className="mb-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-800">
+                    🚑 {liveEmergency === "selfharm" ? "Need support? Call SOS 1767 (SG) or Befrienders KL 03-7627 2929 (MY)." : "Possible emergency: call 995 (SG) or 999 (MY)."}
+                  </p>
+                )}
+                {symHits.length > 0 && <p className="px-4 pb-1 pt-2 text-xs font-black uppercase tracking-widest text-orange-brand">Symptoms</p>}
+                {items.map((it, i) => (
+                  <div key={it.type === "symptom" ? `s-${it.symptom.id}` : `m-${it.hit.med.id}`}>
+                    {it.type === "med" && (i === 0 || items[i - 1].type === "symptom") && (
+                      <p className="px-4 pb-1 pt-2 text-xs font-black uppercase tracking-widest text-emerald-dark">Medicines</p>
                     )}
-                  >
-                    <span>
-                      <span className="font-extrabold text-ink">{h.med.medicine_name}</span>
-                      {h.matched !== h.med.medicine_name && <span className="text-slate-500"> · {h.matched}</span>}
-                    </span>
-                    <span className="shrink-0 text-xs font-bold text-slate-500">{h.med.dosage_form}</span>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={i === active}
+                      onMouseEnter={() => setActive(i)}
+                      onClick={() => pickItem(it)}
+                      className={cn("flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left", i === active ? "bg-emerald-soft" : "hover:bg-page")}
+                    >
+                      {it.type === "symptom" ? (
+                        <>
+                          <span>
+                            <span className="font-extrabold text-ink">🩺 {it.symptom.label}</span>
+                            <span className="block text-sm text-slate-500">{it.symptom.noMeds ? "Warning sign: get medical help" : "See top 3 related medicines"}</span>
+                          </span>
+                          <span className="shrink-0 text-xs font-bold text-slate-500">{BODY_AREAS.find((a) => a.key === it.symptom.area)?.title}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>
+                            <span className="font-extrabold text-ink">💊 {it.hit.med.medicine_name}</span>
+                            {it.hit.matched !== it.hit.med.medicine_name && <span className="text-slate-500"> · {it.hit.matched}</span>}
+                          </span>
+                          <span className="shrink-0 text-xs font-bold text-slate-500">{it.hit.med.dosage_form}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ))}
+                {weakMatch && dym.length > 0 && (
+                  <div className="px-4 py-3">
+                    <p className="text-xs font-black uppercase tracking-widest text-sky-700">Did you mean?</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {dym.map((t) => (
+                        <button key={t.kind + t.id + t.term} type="button" onClick={() => pickSpelling(t)} className="rounded-full bg-sky-soft px-3 py-1.5 text-sm font-bold text-ink hover:bg-sky-brand/20">
+                          {t.term}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <Button size="lg" className="h-16" onClick={() => runSearch(query)} disabled={meds.length === 0}>
+            🔍 Search
+          </Button>
+        </div>
+
+        {/* spelling helper */}
+        <div className="min-h-[1.5rem] text-sm" aria-live="polite">
+          {loadError ? (
+            <p className="text-red-700">Sorry, the medicine list could not be loaded. Please refresh the page.</p>
+          ) : meds.length === 0 ? (
+            <p className="text-slate-500">Loading medicine list…</p>
+          ) : exact ? (
+            <p className="font-bold text-emerald-dark">
+              ✓ “{exact.term}” found {exact.kind === "symptom" ? "as a symptom" : "in UbatGo"}
+            </p>
+          ) : query.trim().length >= 4 && weakMatch && dym.length > 0 ? (
+            <p className="text-slate-600">
+              Did you mean{" "}
+              {dym.map((t, i) => (
+                <span key={t.kind + t.id + t.term}>
+                  <button type="button" onClick={() => pickSpelling(t)} className="font-bold text-emerald-dark underline underline-offset-2">
+                    {t.term}
                   </button>
-                </li>
+                  {i < dym.length - 1 ? ", " : ""}
+                </span>
               ))}
-            </ul>
+              ?
+            </p>
+          ) : (
+            <p className="text-slate-500">{meds.length} medicine entries and {SYMPTOMS.length} symptoms · search by brand, generic name or symptom</p>
           )}
         </div>
-        <p className="text-sm text-slate-500">
-          {loadError
-            ? "Sorry, the medicine list could not be loaded. Please refresh the page."
-            : meds.length > 0
-              ? `${meds.length} medicine entries · search by brand or generic name`
-              : "Loading medicine list…"}
-        </p>
       </section>
 
       {/* Results */}
-      <div ref={resultRef} className="scroll-mt-6">
-        {results && !selected && (
-          <Card className="p-6">
-            {results.length === 0 ? (
-              <div className="flex items-start gap-3">
-                <span className="text-3xl" aria-hidden>
-                  👴
-                </span>
-                <p className="text-lg text-slate-700">
-                  Atuk couldn&apos;t find <span className="font-bold">“{query}”</span>. Try another spelling, the brand name on the box, or ask your pharmacist.
-                </p>
-              </div>
-            ) : (
-              <>
-                <h2 className="mb-4 text-xl font-extrabold">
-                  {results.length} match{results.length > 1 ? "es" : ""} for “{query}”
-                </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {results.map((h) => (
-                    <button
-                      key={h.med.id}
-                      type="button"
-                      onClick={() => show(h.med)}
-                      className="rounded-2xl border-2 border-slate-100 bg-page p-4 text-left transition hover:-translate-y-0.5 hover:border-emerald-brand hover:shadow-soft"
-                    >
-                      <p className="font-extrabold">{h.med.medicine_name}</p>
-                      <p className="text-sm text-slate-500">
-                        {h.med.dosage_form} · {h.med.purpose}
-                      </p>
+      <div ref={resultRef} className="flex scroll-mt-6 flex-col gap-4">
+        {emergency && <EmergencyBanner kind={emergency} />}
+        {view?.kind === "symptom" && (
+          <>
+            <SymptomPanel symptom={view.symptom} suggestions={view.suggestions} onOpen={(m) => showMed(m, view.symptom)} />
+            {view.alsoMeds.length > 0 && (
+              <Card className="p-5">
+                <p className="font-extrabold">Also matching medicine names</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {view.alsoMeds.map((h) => (
+                    <button key={h.med.id} type="button" onClick={() => showMed(h.med)} className="rounded-full bg-emerald-soft px-4 py-2 text-sm font-bold hover:bg-emerald-brand/20">
+                      {h.med.medicine_name} · {h.med.dosage_form}
                     </button>
                   ))}
                 </div>
-              </>
+              </Card>
             )}
+          </>
+        )}
+        {view?.kind === "med" && (
+          <>
+            {view.from && (
+              <button type="button" onClick={() => showSymptom(view.from as Symptom)} className="self-start rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-dark shadow-soft">
+                ← Back to {view.from.label}
+              </button>
+            )}
+            <MedicineCard med={view.med} />
+          </>
+        )}
+        {view?.kind === "results" && (
+          <Card className="p-6">
+            <h2 className="mb-4 text-xl font-extrabold">
+              {view.hits.length} match{view.hits.length > 1 ? "es" : ""} for “{view.q}”
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {view.hits.map((h) => (
+                <button
+                  key={h.med.id}
+                  type="button"
+                  onClick={() => showMed(h.med)}
+                  className="rounded-2xl border-2 border-slate-100 bg-page p-4 text-left transition hover:-translate-y-0.5 hover:border-emerald-brand hover:shadow-soft"
+                >
+                  <p className="font-extrabold">{h.med.medicine_name}</p>
+                  <p className="text-sm text-slate-500">
+                    {h.med.dosage_form} · {h.med.purpose}
+                  </p>
+                </button>
+              ))}
+            </div>
           </Card>
         )}
-        {selected && <MedicineCard med={selected} />}
+        {view?.kind === "none" && (
+          <Card className="p-6">
+            <div className="flex items-start gap-3">
+              <span className="text-3xl" aria-hidden>
+                👴
+              </span>
+              <div className="text-lg text-slate-700">
+                <p>
+                  Atuk couldn&apos;t find <span className="font-bold">“{view.q}”</span>.
+                </p>
+                {view.dym.length > 0 ? (
+                  <div className="mt-3">
+                    <p className="font-bold text-ink">Did you mean:</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {view.dym.map((t) => (
+                        <button key={t.kind + t.id + t.term} type="button" onClick={() => pickSpelling(t)} className="rounded-full bg-emerald-soft px-4 py-2 text-base font-bold text-ink hover:bg-emerald-brand/20">
+                          {t.kind === "symptom" ? "🩺" : "💊"} {t.term}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-1">Try another spelling, the brand name on the box, or ask your pharmacist.</p>
+                )}
+              </div>
+            </div>
+          </Card>
+        )}
       </div>
 
       {/* Common medicines */}
@@ -248,15 +421,19 @@ export default function Home() {
 
       {/* Body areas */}
       <section aria-labelledby="area-h">
-        <h2 id="area-h" className="mb-4 text-2xl font-black sm:text-3xl">
+        <h2 id="area-h" className="mb-1 text-2xl font-black sm:text-3xl">
           🧍 Explore By Body Area
         </h2>
+        <p className="mb-4 text-slate-600">Pick an area, then tap a type of pain or symptom to see related medicines.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {BODY_AREAS.map((a) => (
             <button
               key={a.key}
               type="button"
-              onClick={() => setArea(area === a.key ? null : a.key)}
+              onClick={() => {
+                setArea(area === a.key ? null : a.key);
+                setAreaSymptom(null);
+              }}
               aria-pressed={area === a.key}
               className={cn(
                 "flex min-h-[7.5rem] flex-col items-start justify-between rounded-3xl p-4 text-left shadow-soft transition hover:-translate-y-1",
@@ -271,19 +448,38 @@ export default function Home() {
             </button>
           ))}
         </div>
+
         {areaInfo && (
           <Card className="mt-4 p-6" aria-live="polite">
             <h3 className="text-xl font-extrabold">
-              {areaInfo.emoji} {areaInfo.title}
+              {areaInfo.emoji} {areaInfo.title}: what kind of pain or problem?
             </h3>
-            <p className="mt-3 font-bold text-slate-700">Common concerns:</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {areaInfo.concerns.map((c) => (
-                <Badge key={c} variant="slate" className="px-4 py-2 text-sm">
-                  {c}
-                </Badge>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {areaSymptoms.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setAreaSymptom(areaSymptom === s.id ? null : s.id)}
+                  aria-expanded={areaSymptom === s.id}
+                  className={cn(
+                    "rounded-2xl border-2 p-4 text-left transition hover:border-emerald-brand",
+                    areaSymptom === s.id ? "border-emerald-brand bg-emerald-soft" : "border-slate-100 bg-page",
+                    s.noMeds && "border-red-200 bg-red-50"
+                  )}
+                >
+                  <p className="font-extrabold text-ink">
+                    {s.noMeds ? "🚑 " : "🩺 "}
+                    {s.label}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">{s.description}</p>
+                </button>
               ))}
             </div>
+            {areaSym && (
+              <div className="mt-4">
+                <SymptomPanel symptom={areaSym} suggestions={areaSuggestions} onOpen={(m) => showMed(m, areaSym)} compact />
+              </div>
+            )}
             <p className="mt-4 rounded-2xl bg-sky-soft p-4 text-slate-700">
               These symptoms may have many causes. Please consult a doctor or pharmacist for personalised advice.
             </p>
@@ -300,6 +496,7 @@ export default function Home() {
           <div className="mt-3 space-y-2 text-base leading-relaxed text-slate-800 sm:text-lg">
             <p>This application provides general health information only.</p>
             <p>UbatGo does not diagnose conditions and does not replace advice from qualified healthcare professionals.</p>
+            <p>Medicine suggestions for symptoms are for learning only. Always check with a doctor or pharmacist before taking a medicine.</p>
             <p>Always follow your prescription label and medication instructions.</p>
           </div>
           <p className="mt-4 font-extrabold">Seek immediate medical attention for:</p>
@@ -323,9 +520,7 @@ export default function Home() {
           </a>
           . Not medical advice.
         </p>
-        <p className="mt-2 font-bold text-ink">
-          Built by MohamedR · Version {APP_VERSION} · 2026
-        </p>
+        <p className="mt-2 font-bold text-ink">Built by MohamedR · Version {APP_VERSION} · 2026</p>
       </footer>
     </main>
   );
