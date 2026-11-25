@@ -81,7 +81,7 @@ export function SymptomPanel({ symptom, suggestions, onOpen, compact }: Props) {
             {suggestions.length > 0 ? `Top ${suggestions.length} medicine${suggestions.length > 1 ? "s" : ""} in UbatGo linked to this` : "No matching medicines in UbatGo yet"}
           </h4>
           <p className="text-sm text-slate-500">Over-the-counter options are listed first. Tap one to learn more.</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {suggestions.map((s, i) => {
               const st = STATUS[s.med.prescription_status] ?? { label: s.med.prescription_status, variant: "slate" as const };
               return (

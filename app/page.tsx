@@ -10,12 +10,12 @@ import { Card } from "@/components/ui/card";
 import { BODY_AREAS, COMMON_MEDICINES } from "@/lib/body-areas";
 import { searchMedicines, type SearchHit } from "@/lib/search";
 import { SYMPTOMS, type Symptom } from "@/lib/symptoms";
-import { detectEmergency, matchSymptoms, suggestForSymptom, suggestForTerms, type Suggestion } from "@/lib/recommend";
+import { detectEmergency, matchSymptoms, suggestForArea, suggestForSymptom, suggestForTerms, symptomsInArea, TOP_N, type Suggestion } from "@/lib/recommend";
+import { APP_VERSION } from "@/lib/version";
 import { buildVocabulary, didYouMean, exactMatch, type SpellTarget } from "@/lib/spell";
 import type { Medicine } from "@/lib/types";
 import { BASE_PATH, cn } from "@/lib/utils";
 
-const APP_VERSION = "1.0.3";
 
 type View =
   | { kind: "med"; med: Medicine; from?: Symptom }
@@ -172,7 +172,8 @@ export default function Home() {
   };
 
   const areaInfo = BODY_AREAS.find((a) => a.key === area) ?? null;
-  const areaSymptoms = areaInfo ? SYMPTOMS.filter((s) => s.area === areaInfo.key) : [];
+  const areaSymptoms = areaInfo ? symptomsInArea(areaInfo.key) : [];
+  const areaTop = useMemo(() => (area ? suggestForArea(meds, area) : []), [meds, area]);
   const areaSym = areaSymptoms.find((s) => s.id === areaSymptom) ?? null;
   const areaSuggestions = useMemo(() => (areaSym ? suggestForSymptom(meds, areaSym) : []), [meds, areaSym]);
 
@@ -180,7 +181,7 @@ export default function Home() {
     <main className="mx-auto flex max-w-5xl flex-col gap-12 px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
       {/* Header */}
       <header className="flex flex-col items-center text-center">
-        <Mascot className="animate-bob w-64 drop-shadow-sm sm:w-80" />
+        <Mascot version={APP_VERSION} className="animate-bob w-64 drop-shadow-sm sm:w-80" />
         <h1 className="mt-2 text-5xl font-black tracking-tight sm:text-6xl">
           <span aria-hidden>💊 </span>
           <span className="text-emerald-brand">Ubat</span>
@@ -245,7 +246,7 @@ export default function Home() {
                         <>
                           <span>
                             <span className="font-extrabold text-ink">🩺 {it.symptom.label}</span>
-                            <span className="block text-sm text-slate-500">{it.symptom.noMeds ? (it.symptom.urgent ? "Warning sign: get medical help" : "Best checked by a doctor") : "See top 3 related medicines"}</span>
+                            <span className="block text-sm text-slate-500">{it.symptom.noMeds ? (it.symptom.urgent ? "Warning sign: get medical help" : "Best checked by a doctor") : `See top ${TOP_N} related medicines`}</span>
                           </span>
                           <span className="shrink-0 text-xs font-bold text-slate-500">{BODY_AREAS.find((a) => a.key === it.symptom.area)?.title}</span>
                         </>
@@ -392,39 +393,12 @@ export default function Home() {
         )}
       </div>
 
-      {/* Common medicines */}
-      <section aria-labelledby="common-h">
-        <h2 id="common-h" className="mb-4 text-2xl font-black sm:text-3xl">
-          ⭐ Common Medicines
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {COMMON_MEDICINES.map((c, i) => (
-            <button
-              key={c.label}
-              type="button"
-              onClick={() => openCommon(c.query)}
-              disabled={meds.length === 0}
-              className={cn(
-                "rounded-3xl p-4 text-left shadow-soft transition hover:-translate-y-1 hover:shadow-lift disabled:opacity-60",
-                i % 3 === 0 ? "bg-emerald-soft" : i % 3 === 1 ? "bg-sky-soft" : "bg-orange-soft"
-              )}
-            >
-              <span className="text-2xl" aria-hidden>
-                💊
-              </span>
-              <p className="mt-1 font-extrabold">{c.label}</p>
-              <p className="text-sm text-slate-600">{c.hint}</p>
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* Body areas */}
       <section aria-labelledby="area-h">
         <h2 id="area-h" className="mb-1 text-2xl font-black sm:text-3xl">
-          🧍 Explore By Body Area
+          🧭 Explore By Category
         </h2>
-        <p className="mb-4 text-slate-600">Pick an area, then tap a type of pain or symptom to see related medicines.</p>
+        <p className="mb-4 text-slate-600">Pick a category to see its top medicines, then tap a condition for more detail.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {BODY_AREAS.map((a) => (
             <button
@@ -452,9 +426,35 @@ export default function Home() {
         {areaInfo && (
           <Card className="mt-4 p-6" aria-live="polite">
             <h3 className="text-xl font-extrabold">
-              {areaInfo.emoji} {areaInfo.title}: what kind of pain or problem?
+              {areaInfo.emoji} {areaInfo.title}
             </h3>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {areaTop.length > 0 && (
+              <div className="mt-4">
+                <p className="font-extrabold text-ink">Top {areaTop.length} medicines in this category</p>
+                <p className="text-sm text-slate-500">Over-the-counter options are listed first. Tap one to learn more.</p>
+                <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {areaTop.map((t, i) => (
+                    <li key={t.med.id}>
+                      <button
+                        type="button"
+                        onClick={() => showMed(t.med, t.symptom)}
+                        className="flex w-full items-start gap-3 rounded-2xl border-2 border-slate-100 bg-page p-3 text-left transition hover:border-emerald-brand"
+                      >
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-brand text-sm font-black text-white">{i + 1}</span>
+                        <span>
+                          <span className="block font-extrabold text-ink">{t.med.medicine_name}</span>
+                          <span className="block text-sm text-slate-600">
+                            For {t.symptom.label.toLowerCase()} · {t.med.prescription_status === "OTC" ? "Over the counter" : t.med.prescription_status === "Supplement" ? "Supplement" : "Doctor's prescription"}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            <p className="mt-6 font-extrabold text-ink">Conditions in this category</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {areaSymptoms.map((s) => (
                 <button
                   key={s.id}
@@ -510,6 +510,33 @@ export default function Home() {
           </ul>
           <p className="mt-4 text-sm text-slate-700">In an emergency call 995 (Singapore) or 999 (Malaysia).</p>
         </Card>
+      </section>
+
+      {/* Common medicines */}
+      <section aria-labelledby="common-h">
+        <h2 id="common-h" className="mb-4 text-2xl font-black sm:text-3xl">
+          ⭐ Common Medicines
+        </h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {COMMON_MEDICINES.map((c, i) => (
+            <button
+              key={c.label}
+              type="button"
+              onClick={() => openCommon(c.query)}
+              disabled={meds.length === 0}
+              className={cn(
+                "rounded-3xl p-4 text-left shadow-soft transition hover:-translate-y-1 hover:shadow-lift disabled:opacity-60",
+                i % 3 === 0 ? "bg-emerald-soft" : i % 3 === 1 ? "bg-sky-soft" : "bg-orange-soft"
+              )}
+            >
+              <span className="text-2xl" aria-hidden>
+                💊
+              </span>
+              <p className="mt-1 font-extrabold">{c.label}</p>
+              <p className="text-sm text-slate-600">{c.hint}</p>
+            </button>
+          ))}
+        </div>
       </section>
 
       <footer className="border-t border-slate-200 pt-6 text-center text-sm text-slate-500">

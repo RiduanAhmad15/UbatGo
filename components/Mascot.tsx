@@ -1,7 +1,7 @@
-type MascotProps = { className?: string };
+type MascotProps = { className?: string; version?: string };
 
 /** Original UbatGo mascot: Atuk (grandfather in a black songkok) and his grandson in a "Z" cap holding a capsule. */
-export function Mascot({ className }: MascotProps) {
+export function Mascot({ className, version }: MascotProps) {
   return (
     <svg
       viewBox="0 0 340 240"
@@ -56,6 +56,12 @@ export function Mascot({ className }: MascotProps) {
         {/* body / green t-shirt */}
         <path d="M210 240 C210 204 226 190 254 190 C282 190 298 204 298 240 Z" fill="#0EA76B" />
         <path d="M244 191 Q254 200 264 191" fill="none" stroke="#0B8A58" strokeWidth="3" strokeLinecap="round" />
+        {/* version number printed on the shirt */}
+        {version && (
+          <text x="254" y="222" textAnchor="middle" fontFamily="Nunito, ui-rounded, sans-serif" fontSize="13" fontWeight="900" fill="#FFFFFF">
+            v{version}
+          </text>
+        )}
         {/* neck */}
         <rect x="246" y="176" width="16" height="18" rx="7" fill="#B8774D" />
         {/* ears */}

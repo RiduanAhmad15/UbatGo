@@ -14,7 +14,7 @@ const cmp = (a: number[], b: number[]) => {
 export type Suggestion = { med: Medicine; matchedCondition: string };
 
 /** Ranks medicines from the table whose listed conditions match the given terms. */
-export function suggestForTerms(meds: Medicine[], terms: string[], preferRoutes: string[] = [], limit = 3, exclude: string[] = []): Suggestion[] {
+export function suggestForTerms(meds: Medicine[], terms: string[], preferRoutes: string[] = [], limit = 5, exclude: string[] = []): Suggestion[] {
   const ex = exclude.map(norm);
   const t = terms.map(norm).filter(Boolean);
   if (t.length === 0) return [];
@@ -56,7 +56,9 @@ export function suggestForTerms(meds: Medicine[], terms: string[], preferRoutes:
   return out;
 }
 
-export function suggestForSymptom(meds: Medicine[], s: Symptom, limit = 3): Suggestion[] {
+export const TOP_N = 5;
+
+export function suggestForSymptom(meds: Medicine[], s: Symptom, limit = TOP_N): Suggestion[] {
   if (s.noMeds) return [];
   return suggestForTerms(meds, s.terms, s.preferRoutes, limit, s.exclude);
 }
@@ -85,7 +87,46 @@ export function matchSymptoms(query: string, limit = 3): SymptomHit[] {
 }
 
 export function detectEmergency(query: string): "emergency" | "selfharm" | null {
-  const q = query.toLowerCase();
+  // "food poisoning" is a stomach complaint, not a poisoning emergency
+  const q = query.toLowerCase().replace(/food poisoning/g, "");
   for (const p of EMERGENCY_PATTERNS) if (p.re.test(q)) return p.kind;
   return null;
+}
+
+/** Symptoms shown under a category (main category or "also in"). */
+export function symptomsInArea(area: string): Symptom[] {
+  return SYMPTOMS.filter((s) => s.area === area || (s.alsoIn ?? []).includes(area));
+}
+
+/**
+ * Top medicines across a whole category: takes each condition's best match in turn
+ * (round-robin), so the list reflects the category's main conditions.
+ */
+export function suggestForArea(meds: Medicine[], area: string, limit = TOP_N): (Suggestion & { symptom: Symptom })[] {
+  // Each condition's best matches, taken in rounds. Within a round, the category's own
+  // conditions come before ones it shares ("also in"), and over-the-counter options first.
+  const lists = symptomsInArea(area)
+    .filter((s) => !s.noMeds)
+    .map((s, i) => ({ s, i, primary: s.area === area ? 0 : 1, list: suggestForSymptom(meds, s, limit) }));
+  const out: (Suggestion & { symptom: Symptom })[] = [];
+  const seen = new Set<string>();
+  for (let round = 0; round < limit && out.length < limit; round++) {
+    const cands = lists
+      .filter((l) => l.list[round])
+      .map((l) => ({ l, sug: l.list[round] }))
+      .sort(
+        (a, b) =>
+          a.l.primary - b.l.primary ||
+          (STATUS_RANK[a.sug.med.prescription_status] ?? 4) - (STATUS_RANK[b.sug.med.prescription_status] ?? 4) ||
+          a.l.i - b.l.i
+      );
+    for (const { l, sug } of cands) {
+      const name = sug.med.medicine_name.toLowerCase();
+      if (seen.has(name)) continue;
+      seen.add(name);
+      out.push({ ...sug, symptom: l.s });
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
 }

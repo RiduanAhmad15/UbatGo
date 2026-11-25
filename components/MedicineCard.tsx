@@ -36,7 +36,19 @@ function List({ items }: { items: string[] }) {
   );
 }
 
+/** Only allow plain https links from the data file (blocks javascript: and other schemes). */
+function safeUrl(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function MedicineCard({ med }: { med: Medicine }) {
+  const refUrl = safeUrl(med.reference_url);
   const status = STATUS[med.prescription_status] ?? { label: med.prescription_status, variant: "slate" as const };
   return (
     <Card className="overflow-hidden">
@@ -97,8 +109,8 @@ export function MedicineCard({ med }: { med: Medicine }) {
         </div>
         <div className="flex flex-col gap-2 text-sm text-slate-500 md:col-span-2 sm:flex-row sm:items-center sm:justify-between">
           <p>General information only. Always follow your prescription label and ask your doctor or pharmacist.</p>
-          {med.reference_url && (
-            <a href={med.reference_url} target="_blank" rel="noopener noreferrer" className="shrink-0 font-bold text-emerald-dark underline underline-offset-4">
+          {refUrl && (
+            <a href={refUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-bold text-emerald-dark underline underline-offset-4">
               Read more on HealthHub ↗
             </a>
           )}
