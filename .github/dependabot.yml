@@ -1,4 +1,6 @@
-# Weekly checks for security and version updates
+# Weekly checks for minor/patch updates. Major upgrades (e.g. Next.js 14 -> 16)
+# are planned manually because they can break the app. Security alerts are separate
+# (Settings -> Advanced Security) and still flag vulnerable versions.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -6,7 +8,16 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
