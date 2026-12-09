@@ -39,7 +39,7 @@ export function JointGuide({ meds, onOpen }: { meds: Medicine[]; onOpen: (m: Med
   }, [meds, joint]);
 
   return (
-    <section aria-labelledby="joint-h" className="overflow-hidden rounded-3xl border border-sky-200 bg-gradient-to-br from-white to-brand-soft shadow-soft">
+    <section aria-labelledby="joint-h" className="overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-white to-brand-soft shadow-soft">
       <div className="p-5 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <NewBadge />
@@ -50,7 +50,7 @@ export function JointGuide({ meds, onOpen }: { meds: Medicine[]; onOpen: (m: Med
         </h3>
         <p className="mt-1 max-w-2xl text-slate-600">Pick a joint to see the common types of injury, how they feel, self-care, and when to see a doctor. Related medicines are listed at the end.</p>
 
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {JOINTS.map((j) => (
             <button
               key={j.key}
@@ -58,20 +58,20 @@ export function JointGuide({ meds, onOpen }: { meds: Medicine[]; onOpen: (m: Med
               onClick={() => setSel(j.key)}
               aria-pressed={sel === j.key}
               className={cn(
-                "flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition",
+                "flex items-center gap-2 rounded-full border px-3 py-2 text-left transition",
                 sel === j.key ? "border-brand bg-brand text-white shadow-lift" : "border-slate-200 bg-white text-ink hover:-translate-y-0.5 hover:border-brand/50"
               )}
             >
-              <span className="text-2xl" aria-hidden>
+              <span className="text-base" aria-hidden>
                 {j.icon}
               </span>
-              <span className="text-sm font-bold leading-tight">{j.title}</span>
+              <span className="text-xs font-semibold leading-tight">{j.title}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="border-t border-sky-100 bg-white p-5 sm:p-7" aria-live="polite">
+      <div className="border-t border-brand-100 bg-white p-5 sm:p-7" aria-live="polite">
         <h4 className="text-xl font-bold text-ink">
           <span aria-hidden>{joint.icon}</span> {joint.title}
         </h4>

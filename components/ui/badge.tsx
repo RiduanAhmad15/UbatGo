@@ -6,7 +6,7 @@ const badgeVariants = cva("inline-flex items-center rounded-full px-3 py-1 text-
   variants: {
     variant: {
       default: "bg-brand-soft text-brand-dark",
-      sky: "bg-sky-soft text-sky-700",
+      sky: "bg-sky-soft text-brand-dark",
       orange: "bg-orange-soft text-orange-700",
       slate: "bg-slate-100 text-slate-700",
     },

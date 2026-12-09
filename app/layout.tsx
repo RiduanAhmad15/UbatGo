@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Mohd Riduan" }],
 };
 
-export const viewport: Viewport = { themeColor: "#0284C7", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#4A6B9D", width: "device-width", initialScale: 1 };
 
 // Fallback policy for hosts that cannot send headers (GitHub Pages). Cloudflare also sends it as a header via public/_headers.
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests";

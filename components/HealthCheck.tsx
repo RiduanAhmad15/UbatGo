@@ -32,7 +32,7 @@ export const STATUS_STYLE: Record<Status, { chip: string; bar: string; icon: str
   concern: { chip: "bg-orange-50 text-orange-700 ring-orange-200", bar: "bg-orange-500", icon: "!", word: "Discuss with a doctor" },
   urgent: { chip: "bg-red-50 text-red-700 ring-red-200", bar: "bg-red-500", icon: "!!", word: "See a doctor promptly" },
   unit: { chip: "bg-slate-100 text-slate-700 ring-slate-200", bar: "bg-slate-400", icon: "?", word: "Check the unit" },
-  info: { chip: "bg-brand-soft text-brand-dark ring-sky-200", bar: "bg-brand", icon: "i", word: "For information" },
+  info: { chip: "bg-brand-soft text-brand-dark ring-brand-200", bar: "bg-brand", icon: "i", word: "For information" },
 };
 
 const num = (s: string | undefined) => {
@@ -50,7 +50,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "rounded-xl border px-3.5 py-2 text-sm font-semibold transition",
+        "rounded-full border px-3 py-1.5 text-xs font-semibold transition",
         active ? "border-brand bg-brand text-white shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-brand/50 hover:bg-brand-soft"
       )}
     >

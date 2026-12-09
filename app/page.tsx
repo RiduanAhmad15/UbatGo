@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { HealthCheck } from "@/components/HealthCheck";
 import { JointGuide, NewBadge } from "@/components/JointGuide";
-import { BODY_AREAS, COMMON_MEDICINES } from "@/lib/body-areas";
+import { BODY_AREAS } from "@/lib/body-areas";
 import { searchMedicines, type SearchHit } from "@/lib/search";
 import { SYMPTOMS, type Symptom } from "@/lib/symptoms";
 import { detectEmergency, matchSymptoms, suggestForArea, suggestForSymptom, suggestForTerms, symptomsInArea, TOP_N, type Suggestion } from "@/lib/recommend";
@@ -27,10 +27,10 @@ type View =
 
 type Tab = "medicine" | "symptoms" | "health";
 
-const TABS: { id: Tab; title: string; sub: string; icon: string; isNew?: boolean }[] = [
-  { id: "medicine", title: "Check Medicine Info", sub: "Uses, side effects and safety", icon: "💊" },
-  { id: "symptoms", title: "Check Symptoms", sub: "Symptoms, joint pain and injuries", icon: "🩺" },
-  { id: "health", title: "Check Health Result", sub: "Understand your lab report", icon: "📋", isNew: true },
+const TABS: { id: Tab; title: string; short: string; icon: string; isNew?: boolean; left: string; right: string; text: string }[] = [
+  { id: "medicine", title: "Check Medicine Info", short: "Medicine", icon: "💊", left: "bg-gradient-to-b from-rose-400 to-rose-500", right: "bg-gradient-to-b from-rose-50 to-rose-100", text: "text-rose-900" },
+  { id: "symptoms", title: "Check Symptoms", short: "Symptoms", icon: "🩺", left: "bg-gradient-to-b from-teal-400 to-teal-500", right: "bg-gradient-to-b from-teal-50 to-teal-100", text: "text-teal-900" },
+  { id: "health", title: "Check Health Result", short: "Health Result", icon: "📋", isNew: true, left: "bg-gradient-to-b from-amber-300 to-amber-400", right: "bg-gradient-to-b from-violet-50 to-violet-100", text: "text-violet-900" },
 ];
 
 type Item = { type: "symptom"; symptom: Symptom } | { type: "med"; hit: SearchHit };
@@ -191,14 +191,6 @@ export default function Home() {
     }
   };
 
-  const openCommon = (id: string) => {
-    const med = meds.find((m) => m.id === id);
-    if (med) {
-      setQuery(med.medicine_name);
-      setEmergency(null);
-      showMed(med);
-    }
-  };
 
   const areaInfo = BODY_AREAS.find((a) => a.key === area) ?? null;
   const areaSymptoms = areaInfo ? symptomsInArea(areaInfo.key) : [];
@@ -237,7 +229,7 @@ export default function Home() {
             aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
-            className="h-14 bg-white pl-12 text-base shadow-soft"
+            className="h-11 rounded-full bg-white pl-11 text-sm shadow-soft"
           />
           <svg className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <circle cx="11" cy="11" r="7" />
@@ -290,7 +282,7 @@ export default function Home() {
                   <p className="text-[11px] font-bold uppercase tracking-widest text-brand">Did you mean?</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {dym.map((t) => (
-                      <button key={t.kind + t.id + t.term} type="button" onClick={() => pickSpelling(t)} className="rounded-full bg-brand-soft px-3 py-1.5 text-sm font-semibold text-ink hover:bg-sky-200">
+                      <button key={t.kind + t.id + t.term} type="button" onClick={() => pickSpelling(t)} className="rounded-full bg-brand-soft px-3 py-1.5 text-sm font-semibold text-ink hover:bg-brand-200">
                         {t.term}
                       </button>
                     ))}
@@ -300,7 +292,7 @@ export default function Home() {
             </div>
           )}
         </div>
-        <Button size="lg" className="h-14 sm:px-8" onClick={() => runSearch(query)} disabled={meds.length === 0}>
+        <Button className="h-11 sm:px-7" onClick={() => runSearch(query)} disabled={meds.length === 0}>
           Search
         </Button>
       </div>
@@ -347,7 +339,7 @@ export default function Home() {
               <p className="font-semibold">Also matching medicine names</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {view.alsoMeds.map((h) => (
-                  <button key={h.med.id} type="button" onClick={() => showMed(h.med)} className="rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold hover:bg-sky-200">
+                  <button key={h.med.id} type="button" onClick={() => showMed(h.med)} className="rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold hover:bg-brand-200">
                     {h.med.medicine_name} · {h.med.dosage_form}
                   </button>
                 ))}
@@ -398,7 +390,7 @@ export default function Home() {
               <p className="font-semibold text-ink">Did you mean:</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {view.dym.map((t) => (
-                  <button key={t.kind + t.id + t.term} type="button" onClick={() => pickSpelling(t)} className="rounded-full bg-brand-soft px-4 py-2 font-semibold text-ink hover:bg-sky-200">
+                  <button key={t.kind + t.id + t.term} type="button" onClick={() => pickSpelling(t)} className="rounded-full bg-brand-soft px-4 py-2 font-semibold text-ink hover:bg-brand-200">
                     {t.kind === "symptom" ? "🩺" : "💊"} {t.term}
                   </button>
                 ))}
@@ -424,88 +416,68 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen">
-      {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b border-sky-100/80 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="#" onClick={(e) => { e.preventDefault(); switchTab("medicine"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-brand text-lg text-white shadow-lift" aria-hidden>
+    <div className="flex min-h-screen flex-col">
+      {/* Top bar + hero in dark pastel blue */}
+      <div className="bg-gradient-to-b from-brand-dark to-brand text-white">
+        <header className="mx-auto flex max-w-5xl items-center justify-between px-4 pt-4 sm:px-6">
+          <a href="#" onClick={(e) => { e.preventDefault(); switchTab("medicine"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-base ring-1 ring-white/25" aria-hidden>
               ✚
             </span>
-            <span className="text-xl font-bold tracking-tight text-ink">
-              Ubat<span className="text-brand">Go</span>
+            <span className="text-lg font-bold tracking-tight">
+              Ubat<span className="text-brand-200">Go</span>
             </span>
           </a>
-          <span className="rounded-full border border-sky-200 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-dark">v{APP_VERSION}</span>
-        </div>
-      </header>
+          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-100 ring-1 ring-white/20">v{APP_VERSION}</span>
+        </header>
 
-      <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
-        {/* Hero */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-100 via-brand-soft to-white px-6 py-7 shadow-soft ring-1 ring-sky-100 sm:px-10 sm:py-9">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-sky-300/30 blur-3xl" aria-hidden />
-          <div className="relative flex items-center gap-6">
+        <section className="mx-auto max-w-5xl px-4 pb-8 pt-6 sm:px-6 sm:pt-8">
+          <div className="flex items-center gap-6">
             <div className="flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Understand your health, fast</p>
-              <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">Your pocket guide to medicines, symptoms and health results</h1>
-              <p className="mt-3 max-w-xl text-slate-600">Plain-language information for Singapore and Malaysia. Educational only, not a diagnosis.</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-200">Understand your health, fast</p>
+              <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Your pocket guide to medicines, symptoms and health results</h1>
+              <p className="mt-2 max-w-xl text-sm text-brand-100">Plain-language information for Singapore and Malaysia. Educational only, not a diagnosis.</p>
             </div>
-            <Mascot version={APP_VERSION} className="hidden w-48 shrink-0 drop-shadow-sm sm:block lg:w-56" />
+            <Mascot version={APP_VERSION} className="hidden w-36 shrink-0 sm:block lg:w-44" />
           </div>
-        </section>
 
-        {/* Mode switcher */}
-        <nav aria-label="Choose what to check" className="grid gap-3 sm:grid-cols-3">
-          {TABS.map((t) => {
-            const on = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => switchTab(t.id)}
-                aria-pressed={on}
-                className={cn(
-                  "group relative flex items-center gap-3 rounded-2xl border p-4 text-left transition sm:flex-col sm:items-start sm:p-5",
-                  on ? "border-brand bg-brand text-white shadow-lift" : "border-slate-200 bg-white text-ink shadow-soft hover:-translate-y-0.5 hover:border-brand/50"
-                )}
-              >
-                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl", on ? "bg-white/20" : "bg-brand-soft")} aria-hidden>
-                  {t.icon}
-                </span>
-                <span>
-                  <span className="flex items-center gap-2 font-bold">
-                    {t.title}
-                    {t.isNew && <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider", on ? "bg-white text-brand" : "bg-brand text-white")}>New</span>}
+          {/* Capsule shortcuts */}
+          <nav aria-label="Choose what to check" className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {TABS.map((t) => {
+              const on = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => switchTab(t.id)}
+                  aria-pressed={on}
+                  title={t.title}
+                  className={cn(
+                    "relative flex h-11 items-stretch overflow-hidden rounded-full shadow-md transition duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+                    on ? "ring-2 ring-white ring-offset-2 ring-offset-brand-dark" : "opacity-90 hover:opacity-100"
+                  )}
+                >
+                  <span className={cn("flex w-12 items-center justify-center text-lg", t.left)} aria-hidden>
+                    {t.icon}
                   </span>
-                  <span className={cn("block text-sm", on ? "text-sky-100" : "text-slate-500")}>{t.sub}</span>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+                  <span className={cn("flex flex-1 items-center gap-2 pl-3 pr-5 text-sm font-semibold", t.right, t.text)}>
+                    {t.title}
+                    {t.isNew && <span className="rounded-full bg-brand px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-white">New</span>}
+                  </span>
+                  <span className="pointer-events-none absolute inset-x-5 top-[3px] h-2 rounded-full bg-white/30 blur-[1px]" aria-hidden />
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+      </div>
 
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pb-10 pt-7 sm:px-6">
         {/* ---------- Medicine ---------- */}
         {tab === "medicine" && (
           <>
             {searchBlock("medicine")}
             {resultsBlock}
-            <section aria-labelledby="common-h">
-              {sectionHead("Quick access", "Common medicines")}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {COMMON_MEDICINES.map((c) => (
-                  <button
-                    key={c.label}
-                    type="button"
-                    onClick={() => openCommon(c.query)}
-                    disabled={meds.length === 0}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-soft transition hover:-translate-y-0.5 hover:border-brand/60 disabled:opacity-60"
-                  >
-                    <p className="font-semibold text-ink">{c.label}</p>
-                    <p className="text-sm text-slate-500">{c.hint}</p>
-                  </button>
-                ))}
-              </div>
-            </section>
           </>
         )}
 
@@ -523,7 +495,7 @@ export default function Home() {
             />
             <section aria-labelledby="area-h">
               {sectionHead("Browse", "Explore by category", "Pick a category to see its top medicines, then tap a condition for more detail.")}
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {BODY_AREAS.map((a) => (
                   <button
                     key={a.key}
@@ -534,14 +506,14 @@ export default function Home() {
                     }}
                     aria-pressed={area === a.key}
                     className={cn(
-                      "flex min-h-[6rem] flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition hover:-translate-y-0.5",
+                      "flex items-center gap-2 rounded-full border px-3 py-2 text-left transition hover:-translate-y-0.5",
                       area === a.key ? "border-brand bg-brand-soft ring-2 ring-brand" : "border-slate-200 bg-white hover:border-brand/50"
                     )}
                   >
-                    <span className="text-2xl" aria-hidden>
+                    <span className="text-base" aria-hidden>
                       {a.emoji}
                     </span>
-                    <span className="text-sm font-semibold leading-snug text-ink">{a.title}</span>
+                    <span className="text-xs font-semibold leading-snug text-ink">{a.title}</span>
                   </button>
                 ))}
               </div>
@@ -627,28 +599,17 @@ export default function Home() {
           </section>
         )}
 
-        {/* Safety */}
-        <section aria-labelledby="safety-h" className="rounded-3xl border border-amber-200 bg-amber-50/60 p-5 sm:p-6">
-          <h2 id="safety-h" className="text-lg font-bold text-ink">
-            ⚠️ Important safety information
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-700">
-            UbatGo provides general health information only. It does not diagnose conditions and does not replace advice from qualified healthcare
-            professionals. Medicine suggestions are for learning only; always check with a doctor or pharmacist and follow your prescription label.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {["Difficulty breathing", "Chest pain", "Severe allergic reaction", "Loss of consciousness"].map((s) => (
-              <span key={s} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-amber-200">
-                🚑 {s}
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-sm font-semibold text-ink">Emergency: call 995 (Singapore) or 999 (Malaysia).</p>
-        </section>
       </main>
 
-      <footer className="border-t border-sky-100 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-center text-sm text-slate-500 sm:px-6">
+      <footer className="border-t border-brand-100 bg-white">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-5 text-xs leading-relaxed text-slate-500 sm:px-6">
+          <p id="safety-h">
+            <span className="font-semibold text-slate-600">⚠️ Important safety information: </span>
+            UbatGo provides general health information only. It does not diagnose conditions or replace advice from qualified healthcare professionals.
+            Medicine suggestions are for learning only; always check with a doctor or pharmacist and follow your prescription label. Seek immediate
+            help for difficulty breathing, chest pain, a severe allergic reaction or loss of consciousness: call <strong>995</strong> (Singapore) or{" "}
+            <strong>999</strong> (Malaysia).
+          </p>
           <p>
             Medicine information adapted for education from public sources including{" "}
             <a className="font-semibold text-brand-dark underline underline-offset-2" href="https://www.healthhub.sg/medication-devices-and-treatment/medications" target="_blank" rel="noopener noreferrer">
@@ -656,9 +617,7 @@ export default function Home() {
             </a>
             . Not medical advice.
           </p>
-          <p className="font-semibold text-ink">
-            Built and developed by Mohd Riduan · Dec 2026 · Version {APP_VERSION}
-          </p>
+          <p className="text-center text-sm font-semibold text-ink">Built and developed by Mohd Riduan · Dec 2026 · Version {APP_VERSION}</p>
         </div>
       </footer>
     </div>

@@ -12,7 +12,7 @@ export function Mascot({ className, version }: MascotProps) {
       {/* backdrop */}
       <ellipse cx="170" cy="150" rx="160" ry="86" fill="#E8F7FE" />
       <circle cx="58" cy="58" r="10" fill="#FB923C" opacity="0.35" />
-      <circle cx="292" cy="44" r="7" fill="#0284C7" opacity="0.35" />
+      <circle cx="292" cy="44" r="7" fill="#4A6B9D" opacity="0.35" />
       <circle cx="310" cy="120" r="5" fill="#38BDF8" opacity="0.5" />
 
       {/* ===== Grandfather ===== */}
@@ -54,7 +54,7 @@ export function Mascot({ className, version }: MascotProps) {
       {/* ===== Grandson with "Z" cap ===== */}
       <g>
         {/* body / green t-shirt */}
-        <path d="M210 240 C210 204 226 190 254 190 C282 190 298 204 298 240 Z" fill="#0284C7" />
+        <path d="M210 240 C210 204 226 190 254 190 C282 190 298 204 298 240 Z" fill="#4A6B9D" />
         <path d="M244 191 Q254 200 264 191" fill="none" stroke="#0B8A58" strokeWidth="3" strokeLinecap="round" />
         {/* version number printed on the shirt */}
         {version && (

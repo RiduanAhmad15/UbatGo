@@ -52,7 +52,7 @@ export function MedicineCard({ med }: { med: Medicine }) {
   const status = STATUS[med.prescription_status] ?? { label: med.prescription_status, variant: "slate" as const };
   return (
     <Card className="overflow-hidden">
-      <div className="h-2 bg-gradient-to-r from-brand via-sky-brand to-sky-200" />
+      <div className="h-2 bg-gradient-to-r from-brand via-brand-300 to-brand-200" />
       <CardHeader className="gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={status.variant}>{status.label}</Badge>

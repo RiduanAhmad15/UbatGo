@@ -2,9 +2,9 @@
 
 **Understand Your Medicine, Fast.**
 
-UbatGo is a clean, light-blue, one-page health companion for families in Singapore and Malaysia. Three modes sit at the top:
+UbatGo is a clean, dark pastel blue, one-page health companion for families in Singapore and Malaysia. Three modes sit at the top:
 
-1. **Check Medicine Info** – search by brand or generic name (autocomplete and "Did you mean…?" spelling help) to see uses, how it works, side effects, precautions, interactions and when to get urgent help; quick access to common medicines
+1. **Check Medicine Info** – search by brand or generic name (autocomplete and "Did you mean…?" spelling help) to see uses, how it works, side effects, precautions, interactions and when to get urgent help; 
 2. **Check Symptoms** – search symptoms in English, Malay or Hokkien and see the top 5 related medicines (over-the-counter first); explore 18 categories; warning signs show emergency advice instead of medicines
    - 🆕 **Joint pain & injuries** – Knee, Elbow, Ankle & Heel, Spine (neck & back), Hip and any joint: possible injury types (e.g. ACL/meniscus tear, tennis elbow, rolled ankle, slipped disc, hip fracture), how each feels, common causes, self-care, red flags and related medicines
 3. 🆕 **Check Health Result** – pick an age range and gender (Male / Female / Did not wish to indicate), enter any of BMI (or weight + height), glucose, cholesterol (total, LDL, HDL, triglycerides), sodium, potassium, urea, creatinine, haemoglobin, white cell count and platelet count. Each filled result is explained in plain language against typical Singapore reference ranges; blank fields are skipped; numbers that look wrong for the chosen unit prompt the user to check the unit of measurement (mmol/L, mg/dL, µmol/L, g/dL, ×10⁹/L…). Numbers stay in the browser.
@@ -13,6 +13,7 @@ UbatGo is a clean, light-blue, one-page health companion for families in Singapo
 
 ## Changelog
 
+- **2.0.1** (Dec 2026) – Dark pastel blue (nurse-scrub) theme; the three modes are now capsule-pill shortcuts in different colour pairs; smaller, sleeker buttons and tiles; Common Medicines buttons removed; safety information moved to a small note at the bottom
 - **1.1.0** (Dec 2026) – Streamlined, professional light-blue redesign with three top modes (Check Medicine Info, Check Symptoms, Check Health Result); new Health Result checker with Singapore reference ranges and unit checks; new Joint pain & injuries section; self-hosted Inter font; credit: built and developed by Mohd Riduan
 - **1.0.4** – 18 categories (Common Symptoms first) with top 5 medicines per category and condition; new Mouth & Dental, Senior Health, Infections & Immunity and Cancer topics; Common Medicines moved below Safety; version shown on the mascot's shirt; security hardening (security headers / Content-Security-Policy, https-only reference links, pinned GitHub Actions, Dependabot), fix for older iPhones
 - **1.0.3** – 1,008 medicine entries; 142 symptoms with Malay and Hokkien search terms; new Men's Health, Women's Health, Babies & Children and Serious & Rare Conditions categories; fertility, mental wellness and sleep topics; doctor-only and urgent symptom handling
