@@ -14,7 +14,7 @@ function Section({ icon, title, children, tone = "default" }: { icon: string; ti
     tone === "danger" ? "border-red-200 bg-red-50" : tone === "warn" ? "border-orange-brand/30 bg-orange-soft" : "border-slate-100 bg-page";
   return (
     <section className={`rounded-2xl border p-4 sm:p-5 ${toneClass}`}>
-      <h4 className="mb-2 flex items-center gap-2 text-base font-extrabold text-ink sm:text-lg">
+      <h4 className="mb-2 flex items-center gap-2 text-base font-semibold text-ink sm:text-lg">
         <span aria-hidden>{icon}</span>
         {title}
       </h4>
@@ -28,7 +28,7 @@ function List({ items }: { items: string[] }) {
     <ul className="space-y-1.5">
       {items.map((it) => (
         <li key={it} className="flex gap-2">
-          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-brand" aria-hidden />
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
           <span>{it}</span>
         </li>
       ))}
@@ -52,7 +52,7 @@ export function MedicineCard({ med }: { med: Medicine }) {
   const status = STATUS[med.prescription_status] ?? { label: med.prescription_status, variant: "slate" as const };
   return (
     <Card className="overflow-hidden">
-      <div className="h-2 bg-gradient-to-r from-emerald-brand via-sky-brand to-orange-brand" />
+      <div className="h-2 bg-gradient-to-r from-brand via-sky-brand to-sky-200" />
       <CardHeader className="gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={status.variant}>{status.label}</Badge>
@@ -68,7 +68,7 @@ export function MedicineCard({ med }: { med: Medicine }) {
             {med.alternative_names.join(", ")}
           </p>
         )}
-        <div className="flex items-start gap-3 rounded-2xl bg-emerald-soft p-4 text-ink">
+        <div className="flex items-start gap-3 rounded-2xl bg-brand-soft p-4 text-ink">
           <span className="text-2xl" aria-hidden>
             👴
           </span>
@@ -110,7 +110,7 @@ export function MedicineCard({ med }: { med: Medicine }) {
         <div className="flex flex-col gap-2 text-sm text-slate-500 md:col-span-2 sm:flex-row sm:items-center sm:justify-between">
           <p>General information only. Always follow your prescription label and ask your doctor or pharmacist.</p>
           {refUrl && (
-            <a href={refUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-bold text-emerald-dark underline underline-offset-4">
+            <a href={refUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-bold text-brand-dark underline underline-offset-4">
               Read more on HealthHub ↗
             </a>
           )}

@@ -4,22 +4,22 @@ export type BodyArea = { key: string; title: string; emoji: string; tint: string
 export const BODY_AREAS: BodyArea[] = [
   { key: "common", title: "Common Symptoms", emoji: "⭐", tint: "bg-orange-soft" },
   { key: "head", title: "Head & Brain", emoji: "🧠", tint: "bg-sky-soft" },
-  { key: "ent", title: "Eyes, Ears, Nose & Throat", emoji: "👂", tint: "bg-emerald-soft" },
+  { key: "ent", title: "Eyes, Ears, Nose & Throat", emoji: "👂", tint: "bg-brand-soft" },
   { key: "mouth", title: "Mouth & Dental", emoji: "🦷", tint: "bg-orange-soft" },
   { key: "chest", title: "Chest & Lungs", emoji: "🫁", tint: "bg-sky-soft" },
-  { key: "heart", title: "Heart & Blood Vessels", emoji: "❤️", tint: "bg-emerald-soft" },
+  { key: "heart", title: "Heart & Blood Vessels", emoji: "❤️", tint: "bg-brand-soft" },
   { key: "stomach", title: "Stomach, Liver & Digestion", emoji: "🍽️", tint: "bg-orange-soft" },
   { key: "kidney", title: "Kidney, Urinary & Bladder", emoji: "💧", tint: "bg-sky-soft" },
-  { key: "muscles", title: "Bones, Joints & Muscles", emoji: "🦴", tint: "bg-emerald-soft" },
+  { key: "muscles", title: "Bones, Joints & Muscles", emoji: "🦴", tint: "bg-brand-soft" },
   { key: "skin", title: "Skin, Hair & Nails", emoji: "🧴", tint: "bg-orange-soft" },
   { key: "hormones", title: "Hormones & Diabetes", emoji: "🩸", tint: "bg-sky-soft" },
-  { key: "mind", title: "Mental Health & Sleep", emoji: "🌙", tint: "bg-emerald-soft" },
+  { key: "mind", title: "Mental Health & Sleep", emoji: "🌙", tint: "bg-brand-soft" },
   { key: "men", title: "Men's Health", emoji: "🧔", tint: "bg-orange-soft" },
   { key: "women", title: "Women's Health", emoji: "👩", tint: "bg-sky-soft" },
-  { key: "child", title: "Babies & Children", emoji: "👶", tint: "bg-emerald-soft" },
+  { key: "child", title: "Babies & Children", emoji: "👶", tint: "bg-brand-soft" },
   { key: "senior", title: "Senior Health", emoji: "👴", tint: "bg-orange-soft" },
   { key: "infection", title: "Infections & Immunity", emoji: "🦠", tint: "bg-sky-soft" },
-  { key: "cancer", title: "Cancer", emoji: "🎗️", tint: "bg-emerald-soft" },
+  { key: "cancer", title: "Cancer", emoji: "🎗️", tint: "bg-brand-soft" },
 ];
 
 export const COMMON_MEDICINES: { label: string; query: string; hint: string }[] = [
